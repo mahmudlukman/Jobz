@@ -31,6 +31,7 @@ export interface User {
   companyLogo?: Avatar;
   companyWebsite?: string;
   companyLocation?: string;
+  role: string;
   isActive?: boolean;
 }
 
