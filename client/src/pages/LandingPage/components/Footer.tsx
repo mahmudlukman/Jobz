@@ -13,7 +13,7 @@ const Footer = () => {
                   <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
                     <Briefcase className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-800">JobPortal</h3>
+                  <h3 className="text-2xl font-bold text-gray-800">Jobz</h3>
                 </div>
 
                 <p className={`text-sm text-gray-600 max-w-md mx-auto`}>
@@ -25,11 +25,11 @@ const Footer = () => {
               {/* Copyright */}
               <div className="space-y-2">
                 <p className={`text-sm text-gray-600`}>
-                  © {new Date().getFullYear()} Time To Program.
+                  © {new Date().getFullYear()} Codepence.
                 </p>
-                <p className={`text-xs text-gray-500`}>
+                {/* <p className={`text-xs text-gray-500`}>
                   Made with ❤️... Happy Coding
-                </p>
+                </p> */}
               </div>
             </div>
           </div>

@@ -1,127 +1,111 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { userLoggedIn, userLoggedOut } from "../auth/authSlice";
-import type {
-  BaseQueryFn,
-  FetchArgs,
-  FetchBaseQueryError,
-} from "@reduxjs/toolkit/query";
-import type { User } from "../../../@types";
+import { apiSlice } from "../api/apiSlice";
+import { userLoggedOut, userLoggedIn, userRegistration } from "./authSlice";
 
-// Base query
-const baseQuery = fetchBaseQuery({
-  baseUrl:
-    import.meta.env.VITE_PUBLIC_SERVER_URI || "http://localhost:8000/api/v1/",
-  credentials: "include",
-});
-
-// Custom base query with automatic token refresh
-const baseQueryWithReauth: BaseQueryFn<
-  string | FetchArgs,
-  unknown,
-  FetchBaseQueryError
-> = async (args, api, extraOptions) => {
-  // Initial request
-  let result = await baseQuery(args, api, extraOptions);
-
-  // If we get a 401 error, try to refresh the token
-  if (result.error && result.error.status === 401) {
-    console.log("Access token expired, attempting refresh...");
-
-    // Try to refresh the token
-    const refreshResult = await baseQuery(
-      {
-        url: "refresh-token",
-        method: "POST",
-        credentials: "include",
-      },
-      api,
-      extraOptions
-    );
-
-    if (refreshResult.data) {
-      console.log("Token refreshed successfully");
-
-      // Type the refresh result data
-      const refreshData = refreshResult.data as {
-        accessToken: string;
-        user: User;
-      };
-
-      // Update the Redux state with new token and user
-      api.dispatch(
-        userLoggedIn({
-          accessToken: refreshData.accessToken,
-          user: refreshData.user,
-        })
-      );
-
-      // Retry the original query with new token
-      result = await baseQuery(args, api, extraOptions);
-    } else {
-      console.log("Token refresh failed, logging out user");
-      // Refresh failed - log out user
-      api.dispatch(userLoggedOut());
-    }
-  }
-
-  return result;
+type RegistrationResponse = {
+  message: string;
+  activationToken: string;
 };
 
-export const apiSlice = createApi({
-  tagTypes: [
-    "User",
-    "Invoice",
-    "Ai",
-  ],
-  reducerPath: "api",
-  baseQuery: baseQueryWithReauth,
+type RegistrationData = object;
+
+export const authApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    // Load user endpoint
-    loadUser: builder.query({
-      query: () => ({
-        url: "me",
-        method: "GET",
-        credentials: "include",
+    register: builder.mutation<RegistrationResponse, RegistrationData>({
+      query: (data) => ({
+        url: "register",
+        method: "POST",
+        body: data,
+        credentials: "include" as const,
       }),
       async onQueryStarted(_arg, { queryFulfilled, dispatch }) {
         try {
           const result = await queryFulfilled;
           dispatch(
-            userLoggedIn({
-              accessToken: result.data.accessToken || "",
-              user: result.data.user,
+            userRegistration({
+              token: result.data.activationToken,
             })
           );
-        } catch (error) {
-          console.error("loadUser error:", error);
+        } catch (error: unknown) {
+          console.log(error);
         }
       },
-      providesTags: ["User"],
     }),
-
-    // Refresh token endpoint (explicit call if needed)
-    refreshToken: builder.mutation({
-      query: () => ({
-        url: "refresh-token",
+    activation: builder.mutation({
+      query: ({ activation_token }) => ({
+        url: "activate-user",
         method: "POST",
-        credentials: "include",
+        body: {
+          activation_token,
+        },
+      }),
+    }),
+    login: builder.mutation({
+      query: ({ email, password }) => ({
+        url: "login",
+        method: "POST",
+        body: {
+          email,
+          password,
+        },
+        credentials: "include" as const,
       }),
       async onQueryStarted(_arg, { queryFulfilled, dispatch }) {
         try {
           const result = await queryFulfilled;
           dispatch(
             userLoggedIn({
-              accessToken: result.data.accessToken,
+              accessToken: result.data.activationToken,
               user: result.data.user,
             })
           );
-        } catch (error) {
-          console.error("refreshToken error:", error);
+        } catch (error: unknown) {
+          console.log(error);
+        }
+      },
+    }),
+    forgotPassword: builder.mutation({
+      query: ({ email }) => ({
+        url: "forgot-password",
+        method: "POST",
+        body: {
+          email,
+        },
+        credentials: "include",
+      }),
+    }),
+    resetPassword: builder.mutation({
+      query: ({ userId, token, newPassword }) => ({
+        url: `reset-password?token=${token}&id=${userId}`,
+        method: "POST",
+        body: {
+          newPassword,
+        },
+        credentials: "include",
+      }),
+    }),
+    logout: builder.mutation({
+      query: () => ({
+        url: "logout",
+        method: "GET",
+        credentials: "include" as const,
+      }),
+      async onQueryStarted(_arg, { queryFulfilled, dispatch }) {
+        try {
+          await queryFulfilled;
           dispatch(userLoggedOut());
+        } catch (error: unknown) {
+          console.log(error);
         }
       },
     }),
   }),
 });
 
-export const { useLoadUserQuery, useRefreshTokenMutation } = apiSlice;
+export const {
+  useLogoutMutation,
+  useLoginMutation,
+  useRegisterMutation,
+  useActivationMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
+} = authApi;

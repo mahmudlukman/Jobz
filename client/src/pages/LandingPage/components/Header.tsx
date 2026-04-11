@@ -1,12 +1,11 @@
 import { motion } from "framer-motion";
 import { Briefcase } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { RootState } from "../../../@types";
 import { useSelector } from "react-redux";
 
 const Header = () => {
   const { user } = useSelector((state: RootState) => state.auth);
-  const navigate = useNavigate();
 
   return (
     <motion.header
@@ -22,29 +21,23 @@ const Header = () => {
             <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
               <Briefcase className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-bold text-gray-900">JobPortal</span>
+            <span className="text-xl font-bold text-gray-900">Jobz</span>
           </div>
 
           {/* Navigation Links - Hidden on mobile */}
           <nav className="hidden md:flex items-center space-x-8">
-            <a
-              onClick={() => navigate("/find-jobs")}
+            <Link
+              to="/find-jobs"
               className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
             >
               Find Jobs
-            </a>
-            <a
-              onClick={() => {
-                navigate(
-                  user && user?.role === "employer"
-                    ? "/employer-dashboard"
-                    : "/login",
-                );
-              }}
+            </Link>
+            <Link
+              to={user?.role === "employer" ? "/employer-dashboard" : "/login"}
               className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
             >
               For Employers
-            </a>
+            </Link>
           </nav>
 
           {/* Auth Buttons */}
@@ -52,8 +45,8 @@ const Header = () => {
             {user ? (
               <div className="flex items-center space-x-3">
                 <span className="text-gray-700">Welcome, {user?.name}</span>
-                <a
-                  href={
+                <Link
+                  to={
                     user?.role === "employer"
                       ? "/employer-dashboard"
                       : "/find-jobs"
@@ -61,22 +54,22 @@ const Header = () => {
                   className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-sm hover:shadow-md"
                 >
                   Dashboard
-                </a>
+                </Link>
               </div>
             ) : (
               <>
-                <a
-                  href="/login"
+                <Link
+                  to="/login"
                   className="text-gray-600 hover:text-gray-900 transition-colors font-medium px-4 py-2 rounded-lg hover:bg-gray-50"
                 >
                   Login
-                </a>
-                <a
-                  href="/signup"
+                </Link>
+                <Link
+                  to="/signup"
                   className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-sm hover:shadow-md"
                 >
                   Sign Up
-                </a>
+                </Link>
               </>
             )}
           </div>
