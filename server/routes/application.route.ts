@@ -4,7 +4,7 @@ import {
   getApplicantsForJob,
   getApplicationById,
   getMyApplications,
-  updateStatus,
+  updateApplicationStatus,
 } from "../controllers/application.controller";
 import { authorizeRoles, isAuthenticated } from "../middlewares/auth";
 import { UserRole } from "../models/User";
@@ -19,7 +19,7 @@ applicationRouter.post(
 );
 
 applicationRouter.get(
-  "/get-my-applications",
+  "/my-applications",
   isAuthenticated,
   authorizeRoles(UserRole.JOBSEEKER),
   getMyApplications,
@@ -41,7 +41,7 @@ applicationRouter.get(
 applicationRouter.put(
   "/update-application-status/:id",
   isAuthenticated,
-  updateStatus,
+  updateApplicationStatus,
 );
 
 export default applicationRouter;

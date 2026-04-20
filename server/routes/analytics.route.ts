@@ -5,7 +5,7 @@ import { UserRole } from "../models/User";
 
 const analyticsRouter = express.Router();
 
-analyticsRouter.post(
+analyticsRouter.get(
   "/employer-analytics",
   isAuthenticated,
   authorizeRoles(UserRole.EMPLOYER),

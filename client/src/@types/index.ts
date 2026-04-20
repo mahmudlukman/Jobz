@@ -9,11 +9,13 @@ export interface BusinessLogo {
   url: string;
   _id: string;
 }
+
 export interface Avatar {
   public_id: string;
   url: string;
   _id: string;
 }
+
 export interface Resume {
   public_id: string;
   url: string;
@@ -41,4 +43,62 @@ export interface ServerError {
     message?: string;
   };
   message?: string;
+}
+
+export interface Job {
+  _id: string;
+  title: string;
+  description: string;
+  requirements: string[];
+  company: {
+    companyLogo?: string;
+    companyName: string;
+  };
+  location: string;
+  category: string;
+  type: "Remote" | "Full-Time" | "Part-Time" | "Internship" | "Contract";
+  salaryMin: number;
+  salaryMax: number;
+  isClosed: boolean;
+  isSaved?: boolean;
+  createdAt?: string;
+  applicationStatus?: string;
+}
+
+// Partial job shape returned when populated inside an application response
+export interface PopulatedJob {
+  _id: string;
+  title: string;
+  location: string;
+  category: string;
+  type: string;
+}
+
+export interface ApplicationResume {
+  resumeId?: string;
+  pdf?: {
+    public_id: string;
+    url: string;
+  };
+}
+
+export type ApplicationStatus =
+  | "Applied"
+  | "In Review"
+  | "Rejected"
+  | "Accepted";
+
+export interface Application {
+  _id: string;
+  job: PopulatedJob;
+  applicant: User;
+  resume?: ApplicationResume;
+  status: ApplicationStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface GroupedApplications {
+  job: PopulatedJob;
+  applications: Application[];
 }

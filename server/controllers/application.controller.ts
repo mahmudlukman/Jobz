@@ -194,7 +194,7 @@ export const getApplicationById = catchAsyncError(
 // @desc       Update application status by ID
 // @route      PUT /api/v1/update-application-status/:id
 // @access     Private(Employer only)
-export const updateStatus = catchAsyncError(
+export const updateApplicationStatus = catchAsyncError(
   async (req: Request, res: Response, next: NextFunction) => {
     const { status } = req.body;
 
