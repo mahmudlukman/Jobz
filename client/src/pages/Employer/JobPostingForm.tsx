@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   AlertCircle,
   MapPin,
@@ -80,22 +80,12 @@ const JobPostingForm = () => {
   const location = useLocation();
   const jobId = location.state?.jobId as string | undefined;
 
-  const [formData, setFormData] = useState<FormData>(emptyForm);
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [isPreview, setIsPreview] = useState(false);
-
-  const [createJob, { isLoading: isCreating }] = useCreateJobMutation();
-  const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
-  const isSubmitting = isCreating || isUpdating;
-
   // Fetch existing job data if editing
   const { data: jobData } = useGetJobByIdQuery({ id: jobId }, { skip: !jobId });
-  console.log(jobData)
 
-  // Populate form when editing
-  useEffect(() => {
+  const [formData, setFormData] = useState<FormData>(() => {
     if (jobData) {
-      setFormData({
+      return {
         jobTitle: jobData.title ?? "",
         location: jobData.location ?? "",
         category: jobData.category ?? "",
@@ -104,9 +94,16 @@ const JobPostingForm = () => {
         requirements: jobData.requirements ?? "",
         salaryMin: String(jobData.salaryMin ?? ""),
         salaryMax: String(jobData.salaryMax ?? ""),
-      });
+      };
     }
-  }, [jobData]);
+    return emptyForm;
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isPreview, setIsPreview] = useState(false);
+
+  const [createJob, { isLoading: isCreating }] = useCreateJobMutation();
+  const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
+  const isSubmitting = isCreating || isUpdating;
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
