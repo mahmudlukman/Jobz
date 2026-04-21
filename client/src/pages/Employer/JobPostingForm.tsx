@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import {
   AlertCircle,
   MapPin,
-  DollarSign,
+  // DollarSign,
   Briefcase,
   Users,
   Eye,
@@ -58,12 +58,12 @@ const emptyForm: FormData = {
 const validateForm = (data: FormData): FormErrors => {
   const errors: FormErrors = {};
 
-  if (!data.jobTitle.trim()) errors.jobTitle = "Job title is required";
+  if (!data.jobTitle) errors.jobTitle = "Job title is required";
   if (!data.category) errors.category = "Please select a category";
   if (!data.jobType) errors.jobType = "Please select a job type";
-  if (!data.description.trim())
+  if (!data.description)
     errors.description = "Job description is required";
-  if (!data.requirements.trim())
+  if (!data.requirements)
     errors.requirements = "Job requirements are required";
 
   if (!data.salaryMin || !data.salaryMax) {
@@ -90,6 +90,7 @@ const JobPostingForm = () => {
 
   // Fetch existing job data if editing
   const { data: jobData } = useGetJobByIdQuery({ id: jobId }, { skip: !jobId });
+  console.log(jobData)
 
   // Populate form when editing
   useEffect(() => {
@@ -192,7 +193,9 @@ const JobPostingForm = () => {
                 id="jobTitle"
                 placeholder="e.g., Senior Frontend Developer"
                 value={formData.jobTitle}
-                onChange={(e: { target: { value: string; }; }) => handleInputChange("jobTitle", e.target.value)}
+                onChange={(e: { target: { value: string } }) =>
+                  handleInputChange("jobTitle", e.target.value)
+                }
                 error={errors.jobTitle}
                 required
                 icon={Briefcase}
@@ -203,7 +206,9 @@ const JobPostingForm = () => {
                 id="location"
                 placeholder="e.g., New York, NY"
                 value={formData.location}
-                onChange={(e: { target: { value: string; }; }) => handleInputChange("location", e.target.value)}
+                onChange={(e: { target: { value: string } }) =>
+                  handleInputChange("location", e.target.value)
+                }
                 icon={MapPin}
               />
 
@@ -212,7 +217,7 @@ const JobPostingForm = () => {
                   label="Category"
                   id="category"
                   value={formData.category}
-                  onChange={(e: { target: { value: string; }; }) =>
+                  onChange={(e: { target: { value: string } }) =>
                     handleInputChange("category", e.target.value)
                   }
                   options={CATEGORIES}
@@ -225,7 +230,9 @@ const JobPostingForm = () => {
                   label="Job Type"
                   id="jobType"
                   value={formData.jobType}
-                  onChange={(e: { target: { value: string; }; }) => handleInputChange("jobType", e.target.value)}
+                  onChange={(e: { target: { value: string } }) =>
+                    handleInputChange("jobType", e.target.value)
+                  }
                   options={JOB_TYPES}
                   placeholder="Select job type"
                   error={errors.jobType}
@@ -239,7 +246,7 @@ const JobPostingForm = () => {
                 id="description"
                 placeholder="Describe the role and responsibilities..."
                 value={formData.description}
-                onChange={(e: { target: { value: string; }; }) =>
+                onChange={(e: { target: { value: string } }) =>
                   handleInputChange("description", e.target.value)
                 }
                 error={errors.description}
@@ -252,7 +259,7 @@ const JobPostingForm = () => {
                 id="requirements"
                 placeholder="List key qualifications and skills..."
                 value={formData.requirements}
-                onChange={(e: { target: { value: string; }; }) =>
+                onChange={(e: { target: { value: string } }) =>
                   handleInputChange("requirements", e.target.value)
                 }
                 error={errors.requirements}
@@ -268,7 +275,7 @@ const JobPostingForm = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                      <DollarSign className="h-5 w-5 text-gray-400" />
+                      <div className="h-5 w-5 text-gray-400">₦</div>
                     </div>
                     <input
                       type="number"
@@ -282,7 +289,8 @@ const JobPostingForm = () => {
                   </div>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                      <DollarSign className="h-5 w-5 text-gray-400" />
+                      <div className="h-5 w-5 text-gray-400">₦</div>
+                      {/* <DollarSign className="h-5 w-5 text-gray-400" /> */}
                     </div>
                     <input
                       type="number"

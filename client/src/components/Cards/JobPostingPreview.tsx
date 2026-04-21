@@ -13,12 +13,10 @@ import type { RootState } from "../../@types";
 interface JobFormData {
   jobTitle: string;
   location: string;
-  isRemote: boolean;
   category: string;
   jobType: string;
-  salaryMin: number;
-  salaryMax: number;
-  currency: string;
+  salaryMin: string;
+  salaryMax: string;
   description: string;
   requirements: string;
 }
@@ -31,7 +29,6 @@ const JobPostingPreview = ({
   setIsPreview: (value: boolean) => void;
 }) => {
   const { user } = useSelector((state: RootState) => state.auth);
-  const currencies = [{ value: "usd", label: "$" }];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 py-8 px-4 sm:px-6 lg:px-8">
@@ -68,14 +65,8 @@ const JobPostingPreview = ({
                       <div className="flex items-center space-x-2">
                         <MapPin className="h-4 w-4" />
                         <span className="text-sm font-medium">
-                          {formData.isRemote ? "Remote" : formData.location}
+                          {formData.location || "Location not specified"}
                         </span>
-                        {formData.isRemote && formData.location && (
-                          <span className="text-sm text-gray-500">
-                            {" "}
-                            • {formData.location}
-                          </span>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -132,18 +123,8 @@ const JobPostingPreview = ({
                           Compensation
                         </h3>
                         <div className="text-sm md:text-lg font-bold text-gray-900">
-                          {
-                            currencies.find(
-                              (c) => c.value === formData.currency,
-                            )?.label
-                          }
-                          {formData.salaryMin.toLocaleString()} -{" "}
-                          {
-                            currencies.find(
-                              (c) => c.value === formData.currency,
-                            )?.label
-                          }
-                          {formData.salaryMax.toLocaleString()}
+                          ${Number(formData.salaryMin).toLocaleString()} —{" "}
+                          ${Number(formData.salaryMax).toLocaleString()}
                           <span className="text-sm md:text-lg text-gray-600 font-normal ml-1">
                             per year
                           </span>

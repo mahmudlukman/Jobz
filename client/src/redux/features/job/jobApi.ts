@@ -30,7 +30,7 @@ export const jobApi = apiSlice.injectEndpoints({
     }),
     getJobById: builder.query({
       query: ({ id }) => ({
-        url: `jobs/${id}`,
+        url: `job/${id}`,
         method: "GET",
         credentials: "include" as const,
       }),

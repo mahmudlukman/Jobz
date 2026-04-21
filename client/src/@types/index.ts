@@ -63,6 +63,7 @@ export interface Job {
   isSaved?: boolean;
   createdAt?: string;
   applicationStatus?: string;
+  applicationCount?: number;
 }
 
 // Partial job shape returned when populated inside an application response
