@@ -12,6 +12,10 @@ import JobCard from "../../components/Cards/JobCard";
 import { useGetJobsQuery } from "../../redux/features/job/jobApi";
 import { useApplyToJobMutation } from "../../redux/features/application/applicationApi";
 import type { Job, RootState, ServerError } from "../../@types";
+import {
+  useSaveJobMutation,
+  useUnsaveJobMutation,
+} from "../../redux/features/savedJob/savedJobApi";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -38,6 +42,8 @@ const emptyFilters: Filters = {
 const JobSeekerDashboard = () => {
   const navigate = useNavigate();
   const user = useSelector((state: RootState) => state.auth.user);
+  const [saveJob] = useSaveJobMutation();
+  const [unsaveJob] = useUnsaveJobMutation();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -65,7 +71,7 @@ const JobSeekerDashboard = () => {
 
   const [applyToJob] = useApplyToJobMutation();
 
-  const jobs = Array.isArray(data) ? data : (data?.jobs ?? []);
+  const jobs = Array.isArray(data) ? data : (data?.jobsWithExtras ?? []);
 
   const handleFilterChange = (key: keyof Filters, value: string | number) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -93,13 +99,23 @@ const JobSeekerDashboard = () => {
   // Save/unsave would need dedicated RTK Query endpoints — keeping as-is
   // until saveJob/unsaveJob mutations are added to jobApi
   const handleToggleSave = async (jobId: string, isSaved: boolean) => {
+    if (!jobId) {
+      toast.error("Invalid job");
+      return;
+    }
     try {
-      // TODO: replace with useToggleSaveJobMutation when added to jobApi
-      toast.success(
-        isSaved ? "Job removed successfully!" : "Job saved successfully!",
-      );
-    } catch {
-      toast.error("Something went wrong! Try again later");
+      if (isSaved) {
+        await unsaveJob({ id: jobId }).unwrap();
+        toast.success("Job removed successfully!");
+      } else {
+        await saveJob({ id: jobId }).unwrap();
+        toast.success("Job saved successfully!");
+      }
+    } catch (err: unknown) {
+      const serverError = err as ServerError;
+      const errorMessage =
+        serverError.data?.message || serverError.message || "Activation failed";
+      toast.error(errorMessage);
     }
   };
 

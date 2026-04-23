@@ -8,7 +8,7 @@ interface JobCardProps {
   job: Job;
   onClick: () => void;
   onToggleSave: () => void;
-  onApply: () => void;
+  onApply?: () => void;
   saved?: boolean;
   hideApply?: boolean;
 }
@@ -25,8 +25,8 @@ const JobCard = ({
 
   const formatSalary = (min: number, max: number) => {
     const formatNumber = (num: number) => {
-      if (num >= 1000) return `$${(num / 1000).toFixed(0)}k`;
-      return `$${num}`;
+      if (num >= 1000) return `₦${(num / 1000).toFixed(0)}k`;
+      return `₦${num}`;
     };
     return `${formatNumber(min)} - ${formatNumber(max)}/m`;
   };
@@ -40,7 +40,7 @@ const JobCard = ({
         <div className="flex items-start gap-4">
           {job?.company?.companyLogo ? (
             <img
-              src={job?.company?.companyLogo}
+              src={job?.company?.companyLogo.url}
               alt="Company Logo"
               className="w-14 h-14 object-cover rounded-2xl border-4 border-white/20 shadow-lg"
             />
@@ -129,7 +129,7 @@ const JobCard = ({
                   className="bg-gradient-to-r from-blue-50 to-blue-50 text-sm text-blue-700 hover:text-white px-6 py-2.5 rounded-xl hover:from-blue-500 hover:to-blue-600 transition-all duration-200 font-semibold transform hover:-translate-y-0.5"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onApply();
+                    onApply?.();
                   }}
                 >
                   Apply Now

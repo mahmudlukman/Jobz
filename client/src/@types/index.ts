@@ -51,7 +51,7 @@ export interface Job {
   description: string;
   requirements: string[];
   company: {
-    companyLogo?: string;
+    companyLogo?: BusinessLogo;
     companyName: string;
   };
   location: string;
@@ -102,4 +102,10 @@ export interface Application {
 export interface GroupedApplications {
   job: PopulatedJob;
   applications: Application[];
+}
+
+export interface SavedJob {
+  _id: string;
+  job: Job;
+  jobseeker: string;
 }

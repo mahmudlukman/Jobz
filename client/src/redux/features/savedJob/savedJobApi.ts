@@ -3,36 +3,40 @@ import { apiSlice } from "../api/apiSlice";
 export const savedJobApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     saveJob: builder.mutation({
-      query: (data) => ({
-        url: "save-job",
+      query: ({ id }) => ({
+        url: `save-job/${id}`,
         method: "POST",
-        body: data,
         credentials: "include" as const,
       }),
-      invalidatesTags: [{ type: "SavedJob", id: "LIST" }],
+      invalidatesTags: [
+        { type: "Job", id: "SAVED" },
+        { type: "Job", id: "LIST" },
+      ],
     }),
     unsaveJob: builder.mutation({
-      query: (data) => ({
-        url: "unsave-job",
+      query: ({ id }) => ({
+        url: `unsave-job/${id}`,
         method: "POST",
-        body: data,
         credentials: "include" as const,
       }),
-      invalidatesTags: [{ type: "SavedJob", id: "LIST" }],
+      invalidatesTags: [
+        { type: "Job", id: "SAVED" },
+        { type: "Job", id: "LIST" },
+      ],
     }),
-    getMySavedJobs: builder.query({
+    getSavedJobs: builder.query({
       query: () => ({
-        url: "get-my-saved-jobs",
+        url: "saved-jobs",
         method: "GET",
         credentials: "include" as const,
       }),
-      providesTags: [{ type: "SavedJob", id: "LIST" }],
+      providesTags: [{ type: "Job", id: "SAVED" }],
     }),
   }),
 });
 
 export const {
-  useGetMySavedJobsQuery,
+  useGetSavedJobsQuery,
   useSaveJobMutation,
   useUnsaveJobMutation,
 } = savedJobApi;

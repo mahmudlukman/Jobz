@@ -6,7 +6,7 @@ const ProtectedRoute = ({ allowedRoles }: { allowedRoles: string }) => {
   const { user } = useSelector((state: RootState) => state.auth);
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   if (!allowedRoles.includes(user.role)) {

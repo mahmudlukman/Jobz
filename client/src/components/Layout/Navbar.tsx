@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Briefcase, Bookmark } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import ProfileDropdown from "./ProfileDropdown";
@@ -12,14 +12,10 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
-  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = () => {
-      if (profileDropdownOpen) {
-        setProfileDropdownOpen(false);
-      }
+      if (profileDropdownOpen) setProfileDropdownOpen(false);
     };
-
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, [profileDropdownOpen]);
@@ -49,7 +45,7 @@ const Navbar = () => {
           <div className="flex items-center space-x-3">
             {user && (
               <button
-                className="p-2 rounded-xl hover:bg-gray-100 transition-colors duration-200 relative"
+                className="p-2 rounded-xl hover:bg-gray-100 transition-colors duration-200"
                 onClick={() => navigate("/saved-jobs")}
               >
                 <Bookmark className="h-5 w-5 text-gray-500" />
@@ -59,31 +55,32 @@ const Navbar = () => {
             {user ? (
               <ProfileDropdown
                 isOpen={profileDropdownOpen}
-                onToggle={() => {
-                  setProfileDropdownOpen(!profileDropdownOpen);
+                onToggle={(e: React.MouseEvent) => {
+                  e.stopPropagation();
+                  setProfileDropdownOpen((prev) => !prev);
                 }}
-                avatar={typeof user?.avatar === "string" ? user.avatar : ""}
-                companyName={user?.name || ""}
-                email={user?.email || ""}
+                avatar={user?.avatar?.url ?? ""}
+                companyName={user?.name ?? ""}
+                email={user?.email ?? ""}
                 userRole={
-                  (user?.role as "jobseeker" | "employer") || "jobseeker"
+                  (user?.role as "jobseeker" | "employer") ?? "jobseeker"
                 }
                 onLogout={handleLogout}
               />
             ) : (
               <>
-                <a
-                  href="/login"
+                <Link
+                  to="/login"
                   className="text-gray-600 hover:text-gray-900 transition-colors font-medium px-4 py-2 rounded-lg hover:bg-gray-50"
                 >
                   Login
-                </a>
-                <a
-                  href="/signup"
+                </Link>
+                <Link
+                  to="/signup"
                   className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-sm hover:shadow-md"
                 >
                   Sign Up
-                </a>
+                </Link>
               </>
             )}
           </div>

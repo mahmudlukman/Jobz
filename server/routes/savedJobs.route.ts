@@ -10,21 +10,21 @@ import { UserRole } from "../models/User";
 const savedJobsRouter = express.Router();
 
 savedJobsRouter.post(
-  "/save-job",
+  "/save-job/:jobId",
   isAuthenticated,
   authorizeRoles(UserRole.JOBSEEKER),
   saveJob,
 );
 
 savedJobsRouter.post(
-  "/unsave-job",
+  "/unsave-job/:jobId",
   isAuthenticated,
   authorizeRoles(UserRole.JOBSEEKER),
   unsaveJob,
 );
 
 savedJobsRouter.get(
-  "/my-saved-jobs",
+  "/saved-jobs",
   isAuthenticated,
   authorizeRoles(UserRole.JOBSEEKER),
   getMySavedJobs,

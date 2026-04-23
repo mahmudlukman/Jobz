@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { MapPin, DollarSign, Building2, Clock, Users } from "lucide-react";
+import { MapPin, Building2, Clock, Users } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { format } from "date-fns";
@@ -10,6 +10,7 @@ import StatusBadge from "../../components/StatusBadge";
 import { useGetJobByIdQuery } from "../../redux/features/job/jobApi";
 import { useApplyToJobMutation } from "../../redux/features/application/applicationApi";
 import type { RootState, ServerError } from "../../@types";
+import { addThousandsSeparator } from "../../utils/helper";
 
 const JobDetails = () => {
   const { jobId } = useParams<{ jobId: string }>();
@@ -54,7 +55,7 @@ const JobDetails = () => {
                 <div className="flex items-center gap-3 mb-6">
                   {jobDetails.company?.companyLogo ? (
                     <img
-                      src={jobDetails.company.companyLogo}
+                      src={jobDetails.company.companyLogo.url}
                       alt="Company Logo"
                       className="h-20 w-20 object-cover rounded-2xl border-4 border-white/20 shadow-lg"
                     />
@@ -117,14 +118,14 @@ const JobDetails = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <div className="p-3 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl">
-                        <DollarSign className="h-6 w-6 text-white" />
+                        <div className="h-6 w-4 text-white">₦</div>
                       </div>
                       <div>
                         <h3 className="text-sm font-semibold text-gray-900 mb-1">
                           Compensation
                         </h3>
                         <div className="text-lg font-bold text-gray-900">
-                          {jobDetails.salaryMin} - {jobDetails.salaryMax}
+                          {addThousandsSeparator(jobDetails.salaryMax)} - {addThousandsSeparator(jobDetails.salaryMin)}
                           <span className="text-lg text-gray-600 font-normal ml-1">
                             per year
                           </span>

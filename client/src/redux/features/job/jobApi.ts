@@ -21,11 +21,31 @@ export const jobApi = apiSlice.injectEndpoints({
       invalidatesTags: [{ type: "Job", id: "LIST" }],
     }),
     getJobs: builder.query({
-      query: () => ({
-        url: "jobs",
-        method: "GET",
-        credentials: "include" as const,
-      }),
+      query: (params = {}) => {
+        const searchParams = new URLSearchParams();
+        const {
+          keyword,
+          location,
+          category,
+          type,
+          minSalary,
+          maxSalary,
+          userId,
+        } = params;
+        if (keyword) searchParams.append("keyword", keyword);
+        if (location) searchParams.append("location", location);
+        if (category) searchParams.append("category", category);
+        if (type) searchParams.append("type", type);
+        if (minSalary) searchParams.append("minSalary", minSalary);
+        if (maxSalary) searchParams.append("maxSalary", maxSalary);
+        if (userId) searchParams.append("userId", userId);
+        const queryString = searchParams.toString();
+        return {
+          url: queryString ? `jobs?${queryString}` : "jobs",
+          method: "GET",
+          credentials: "include" as const,
+        };
+      },
       providesTags: [{ type: "Job", id: "LIST" }],
     }),
     getJobById: builder.query({
@@ -45,10 +65,9 @@ export const jobApi = apiSlice.injectEndpoints({
       providesTags: [{ type: "Job", id: "LIST" }],
     }),
     toggleCloseJob: builder.mutation({
-      query: ({ id, data }) => ({
+      query: ({ id }) => ({
         url: `toggle-close-job/${id}`,
         method: "PUT",
-        body: data,
         credentials: "include" as const,
       }),
       invalidatesTags: [{ type: "Job", id: "LIST" }],

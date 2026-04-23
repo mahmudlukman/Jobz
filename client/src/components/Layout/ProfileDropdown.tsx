@@ -1,9 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import type { MouseEvent } from "react";
 
 interface ProfileDropdownProps {
   isOpen: boolean;
-  onToggle: () => void;
+  onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
   avatar?: string;
   companyName: string;
   email: string;
@@ -23,7 +24,7 @@ const ProfileDropdown = ({
   const navigate = useNavigate();
 
   return (
-    <div className="relative">
+    <div className="relative" onClick={(e) => e.stopPropagation()}>
       <button
         onClick={onToggle}
         className="flex items-center space-x-3 p-2 rounded-xl hover:bg-gray-50 transition-colors duration-200"
@@ -57,16 +58,17 @@ const ProfileDropdown = ({
             <p className="text-xs text-gray-500">{email}</p>
           </div>
 
-          <a
+          <button
             onClick={() =>
               navigate(
                 userRole === "jobseeker" ? "/profile" : "/company-profile",
               )
             }
-            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+            className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
           >
             View Profile
-          </a>
+          </button>
+
           <div className="border-t border-gray-100 mt-2 pt-2">
             <Link
               to="/login"
